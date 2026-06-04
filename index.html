@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Human Assembler</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Courier New', monospace;
+      background-color: #000;
+      color: #ccc;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a {
+      text-decoration: none;
+      color: #999;
+      transition: color 0.2s;
+    }
+
+    a:hover {
+      color: #eee;
+    }
+
+    header,
+    main,
+    footer {
+      max-width: 80rem;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    header {
+      border-bottom: 1px solid #666;
+      text-align: center;
+    }
+
+    h1 {
+      color: #eee;
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+      font-weight: bold;
+    }
+
+    .subtitle {
+      color: #999;
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      font-style: italic;
+      color: #777;
+      font-size: 1rem;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #eee;
+      border-bottom: 1px solid #666;
+      padding-bottom: 0.5rem;
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    h3 {
+      color: #eee;
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 0.75rem;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+
+    .prog-pip {
+      width: 32px;
+      height: 4px;
+      background: #333;
+      border-radius: 2px;
+      transition: background 0.3s;
+    }
+
+    .prog-pip.done {
+      background: #666;
+    }
+
+    .prog-pip.active {
+      background: #aaf;
+    }
+
+    .level-tag {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #aaf;
+      border: 1px solid #444;
+      padding: 3px 10px;
+      border-radius: 0.25rem;
+      background: rgba(170, 170, 255, 0.06);
+      margin-left: auto;
+    }
+
+    .mission {
+      border: 1px solid #666;
+      background-color: rgba(30, 30, 30, 0.5);
+      padding: 1rem 1.25rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .mission-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: #777;
+      margin-bottom: 5px;
+    }
+
+    .mission-desc {
+      font-size: 13px;
+      color: #999;
+      line-height: 1.6;
+    }
+
+    .layout {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: 1fr 1fr;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 640px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+    }
+
+    .card {
+      border: 1px solid #666;
+      background-color: rgba(30, 30, 30, 0.5);
+      padding: 1.25rem;
+      border-radius: 0.5rem;
+    }
+
+    .panel-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: #555;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #333;
+    }
+
+    .instructions {
+      list-style: none;
+    }
+
+    .inst {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 4px;
+      border-bottom: 1px solid #222;
+      font-size: 14px;
+      border-radius: 0.2rem;
+    }
+
+    .inst:last-child {
+      border-bottom: none;
+    }
+
+    .inst.active {
+      background: rgba(170, 170, 255, 0.07);
+      color: #aaf;
+    }
+
+    .inst.done {
+      color: #444;
+    }
+
+    .stepper {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .step-counter {
+      font-size: 11px;
+      color: #555;
+      letter-spacing: 1px;
+      flex: 1;
+      text-align: center;
+    }
+
+    .inst-arrow {
+      font-size: 10px;
+      min-width: 12px;
+      color: #aaf;
+      opacity: 0;
+    }
+
+    .inst.active .inst-arrow {
+      opacity: 1;
+    }
+
+    .inst-op {
+      font-weight: bold;
+      min-width: 44px;
+      color: #888;
+    }
+
+    .inst.active .inst-op {
+      color: #aaf;
+    }
+
+    .inst.done .inst-op {
+      color: #444;
+    }
+
+    .inst-args {
+      color: #666;
+    }
+
+    .inst.active .inst-args {
+      color: #aaf;
+    }
+
+    .step-box {
+      margin-top: 0.75rem;
+      padding: 8px 12px;
+      background: #111;
+      border: 1px solid #444;
+      border-radius: 0.25rem;
+      font-size: 12px;
+      color: #888;
+      min-height: 38px;
+      line-height: 1.6;
+    }
+
+    .reg-section-label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .reg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .reg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .reg-name {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #555;
+    }
+
+    .reg-static {
+      font-size: 15px;
+      padding: 5px 10px;
+      background: #111;
+      border: 1px solid #333;
+      color: #666;
+      border-radius: 0.25rem;
+    }
+
+    .reg-divider {
+      border: none;
+      border-top: 1px solid #333;
+      margin: 1rem 0;
+    }
+
+    .answer-label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #777;
+      margin-bottom: 8px;
+    }
+
+    .reg-input {
+      font-family: 'Courier New', monospace;
+      font-size: 15px;
+      padding: 5px 10px;
+      background: #111;
+      border: 1px solid #444;
+      border-radius: 0.25rem;
+      color: #ccc;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s, color 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    .reg-input::-webkit-outer-spin-button,
+    .reg-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+    }
+
+    .reg-input:focus {
+      border-color: #888;
+    }
+
+    .reg-input.correct {
+      border-color: #4a4;
+      color: #afa;
+    }
+
+    .reg-input.wrong {
+      border-color: #a44;
+      color: #faa;
+    }
+
+    .flag-input {
+      font-family: 'Courier New', monospace;
+      font-size: 15px;
+      padding: 5px 10px;
+      background: #111;
+      border: 1px solid #444;
+      border-radius: 0.25rem;
+      color: #ccc;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s, color 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    .flag-input::-webkit-outer-spin-button,
+    .flag-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+    }
+
+    .flag-input:focus {
+      border-color: #888;
+    }
+
+    .flag-input.correct {
+      border-color: #4a4;
+      color: #afa;
+    }
+
+    .flag-input.wrong {
+      border-color: #a44;
+      color: #faa;
+    }
+
+    .flags-section {
+      margin-top: 10px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background-color: #333;
+      color: #ccc;
+      border: 1px solid #666;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background-color: #444;
+      color: #eee;
+    }
+
+    button:active {
+      background-color: #555;
+    }
+
+    .run-btn {
+      background-color: #2d5a2d;
+      color: #afa;
+      border-color: #4a4;
+    }
+
+    .run-btn:hover {
+      background-color: #3d6a3d;
+      color: #cfc;
+    }
+
+    .reset-btn {
+      background-color: #5a2d2d;
+      color: #faa;
+      border-color: #a44;
+    }
+
+    .reset-btn:hover {
+      background-color: #6a3d3d;
+      color: #fcc;
+    }
+
+    .hint-btn {
+      background-color: #2d2d5a;
+      color: #aaf;
+      border-color: #44a;
+      font-size: 13px;
+      padding: 0.5rem 1rem;
+      flex-shrink: 0;
+    }
+
+    .hint-btn:hover {
+      background-color: #3d3d6a;
+      color: #ccf;
+    }
+
+    .hint-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .feedback {
+      font-size: 13px;
+      color: #555;
+      transition: color 0.2s;
+    }
+
+    .feedback.success {
+      color: #afa;
+    }
+
+    .feedback.error {
+      color: #faa;
+    }
+
+    .win-screen {
+      text-align: center;
+      padding: 4rem 2rem;
+      border: 1px solid #666;
+      background-color: rgba(30, 30, 30, 0.5);
+      border-radius: 0.5rem;
+    }
+
+    .win-title {
+      font-size: clamp(24px, 5vw, 42px);
+      font-weight: bold;
+      color: #eee;
+      letter-spacing: 4px;
+      margin-bottom: 0.75rem;
+    }
+
+    .win-ascii {
+      font-size: 11px;
+      color: #444;
+      margin: 1rem 0 1.5rem;
+      line-height: 1.4;
+    }
+
+    .win-sub {
+      font-size: 14px;
+      color: #777;
+      margin-bottom: 2rem;
+      line-height: 1.7;
+    }
+
+    footer {
+      border-top: 1px solid #666;
+      text-align: center;
+      font-size: 0.875rem;
+      color: #777;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Human Assembler</h1>
+    <p class="subtitle">x86 By Hand</p>
+    <p class="tagline">Trace the instructions step by step to calculate the final result of each registry</p>
+  </header>
+
+  <main>
+
+    <div id="game-area"></div>
+  </main>
+
+  <footer>
+    <p>Human Assembler — Designed out of boredom by <a href="https://github.com/KohanMathers">Kohan Mathers</a></p>
+    <p style="margin-top:0.5rem; opacity:0.5;"><a href="https://github.com/KohanMathers/HumanAssembler">View Source</a>
+    </p>
+  </footer>
+
+  <script>
+    const REG_NAMES = ['AX', 'BX', 'CX', 'DX'];
+    let puzzle = null;
+    let hintUsed = false;
+    let puzzleCount = 0;
+
+    function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function makeTip(op) {
+      switch (op) {
+        case 'MOV': return 'MOV copies the second operand into the first. The destination register takes on the source value.';
+        case 'ADD': return 'ADD adds the second operand to the first and stores the result in the destination register.';
+        case 'SUB': return 'SUB subtracts the second operand from the first and stores the result in the destination register.';
+        case 'MUL': return 'MUL multiplies AX by the operand. The result is stored back in AX.';
+        case 'SHL': return 'SHL (shift left) shifts the bits of the destination left by N positions — equivalent to multiplying by 2^N.';
+        case 'SHR': return 'SHR (shift right) shifts the bits of the destination right by N positions — equivalent to integer division by 2^N.';
+        case 'XOR': return 'XOR with itself always produces 0. This is the standard way to clear a register to zero.';
+        case 'CMP': return 'CMP compares two operands. If they are equal it sets the Zero Flag (ZF) to 1; otherwise ZF is 0. Neither register is changed.';
+        default: return '';
+      }
+    }
+
+    function generatePuzzle() {
+      const initRegs = {};
+      REG_NAMES.forEach(r => { initRegs[r] = rand(1, 12); });
+
+      const regs = { ...initRegs };
+      let zf = 0;
+      const instructions = [];
+
+      const opPool = ['MOV', 'MOV', 'ADD', 'ADD', 'SUB', 'SUB', 'MUL', 'SHL', 'SHR', 'XOR', 'CMP'];
+
+      const count = rand(2, 12);
+
+      for (let i = 0; i < count; i++) {
+        const op = pick(opPool);
+        let inst = null;
+
+        try {
+          if (op === 'MOV') {
+            const dest = pick(REG_NAMES);
+            if (Math.random() < 0.5) {
+              const val = rand(1, 15);
+              const tip = makeTip('MOV');
+              inst = { op: 'MOV', a: dest, b: String(val), tip };
+              regs[dest] = val;
+            } else {
+              const src = pick(REG_NAMES.filter(r => r !== dest));
+              const tip = makeTip('MOV');
+              inst = { op: 'MOV', a: dest, b: src, tip };
+              regs[dest] = regs[src];
+            }
+
+          } else if (op === 'ADD') {
+            const dest = pick(REG_NAMES);
+            if (Math.random() < 0.5) {
+              const val = rand(1, 10);
+              const tip = makeTip('ADD');
+              inst = { op: 'ADD', a: dest, b: String(val), tip };
+              regs[dest] += val;
+            } else {
+              const src = pick(REG_NAMES.filter(r => r !== dest));
+              const tip = makeTip('ADD');
+              inst = { op: 'ADD', a: dest, b: src, tip };
+              regs[dest] += regs[src];
+            }
+
+          } else if (op === 'SUB') {
+            const dest = pick(REG_NAMES);
+            if (Math.random() < 0.5) {
+              const val = rand(1, Math.max(1, regs[dest] - 1));
+              const tip = makeTip('SUB');
+              inst = { op: 'SUB', a: dest, b: String(val), tip };
+              regs[dest] -= val;
+            } else {
+              const candidates = REG_NAMES.filter(r => r !== dest && regs[r] < regs[dest]);
+              if (!candidates.length) continue;
+              const src = pick(candidates);
+              const tip = makeTip('SUB');
+              inst = { op: 'SUB', a: dest, b: src, tip };
+              regs[dest] -= regs[src];
+            }
+
+          } else if (op === 'MUL') {
+            const src = pick(REG_NAMES.filter(r => r !== 'AX'));
+            const safeVal = Math.min(regs[src], 8);
+            if (regs['AX'] * safeVal > 999) continue;
+            regs[src] = safeVal;
+            const tip = makeTip('MUL');
+            inst = { op: 'MUL', a: src, b: null, tip };
+            regs['AX'] *= safeVal;
+
+          } else if (op === 'SHL') {
+            const dest = pick(REG_NAMES);
+            const shift = rand(1, 3);
+            if ((regs[dest] << shift) > 999) continue;
+            const tip = makeTip('SHL');
+            inst = { op: 'SHL', a: dest, b: String(shift), tip };
+            regs[dest] = regs[dest] << shift;
+
+          } else if (op === 'SHR') {
+            const dest = pick(REG_NAMES.filter(r => regs[r] >= 2));
+            if (!dest) continue;
+            const shift = rand(1, 2);
+            const tip = makeTip('SHR');
+            inst = { op: 'SHR', a: dest, b: String(shift), tip };
+            regs[dest] = regs[dest] >> shift;
+
+          } else if (op === 'XOR') {
+            const dest = pick(REG_NAMES);
+            const tip = makeTip('XOR');
+            inst = { op: 'XOR', a: dest, b: dest, tip };
+            regs[dest] = 0;
+
+          } else if (op === 'CMP') {
+            if (i !== count - 1) continue;
+            const dest = pick(REG_NAMES);
+            const src = pick(REG_NAMES.filter(r => r !== dest));
+            zf = regs[dest] === regs[src] ? 1 : 0;
+            const tip = makeTip('CMP');
+            inst = { op: 'CMP', a: dest, b: src, tip };
+          }
+        } catch (e) { continue; }
+
+        if (inst) instructions.push(inst);
+      }
+
+      if (instructions.length < 3) return generatePuzzle();
+
+      const hasCmp = instructions[instructions.length - 1].op === 'CMP';
+
+      return {
+        initialRegs: { ...initRegs },
+        instructions,
+        finalRegs: { ...regs },
+        flags: hasCmp ? { ZF: zf } : null,
+      };
+    }
+
+    function renderPuzzle() {
+      hintUsed = false;
+      puzzleCount++;
+      puzzle = generatePuzzle();
+
+
+
+      function renderInstrWindow(windowStart, activeStep) {
+        const slice = puzzle.instructions.slice(windowStart, windowStart + 4);
+        return slice.map((inst, j) => {
+          const i = windowStart + j;
+          const args = inst.b !== null && inst.b !== undefined ? `${inst.a}, ${inst.b}` : inst.a;
+          const activeCls = i === activeStep ? ' active' : i < activeStep ? ' done' : '';
+          return `<li class="inst${activeCls}" id="inst-${i}" aria-label="Instruction ${i + 1}: ${inst.op} ${args}">
+        <span class="inst-arrow">&#9658;</span>
+        <span class="inst-op">${inst.op}</span>
+        <span class="inst-args">${args}</span>
+      </li>`;
+        }).join('');
+      }
+      const instrHTML = renderInstrWindow(0, 0);
+
+      const regsHTML = REG_NAMES.map(r => `
+    <div class="reg-row">
+      <span class="reg-name">${r} <span style="color:#444;font-size:10px">init: ${puzzle.initialRegs[r]}</span></span>
+      <input class="reg-input" id="reg-${r}" type="number" placeholder="${puzzle.initialRegs[r]}" aria-label="${r} final value" autocomplete="off" />
+    </div>`).join('');
+
+      const flagsHTML = puzzle.flags ? `
+    <div class="flags-section">
+      <div class="reg-name" style="margin-bottom:4px">ZF &mdash; ZERO FLAG <span style="color:#444;font-size:10px">init: 0</span></div>
+      <input class="flag-input" id="flag-ZF" type="number" min="0" max="1" placeholder="0" aria-label="Zero flag" autocomplete="off" />
+    </div>` : '';
+
+      document.getElementById('game-area').innerHTML = `
+
+    <div class="layout">
+      <div class="card">
+        <div class="panel-label">INSTRUCTIONS</div>
+        <ul class="instructions" id="inst-list">${instrHTML}</ul>
+        <div class="stepper">
+          <button class="hint-btn" id="prev-btn">prev</button>
+          <span class="step-counter" id="step-counter">1 / ${puzzle.instructions.length}</span>
+          <button class="hint-btn" id="next-step-btn">next</button>
+        </div>
+        <div class="step-box" id="step-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="answer-label">REGISTERS &mdash; enter final values</div>
+        <div class="reg-grid">${regsHTML}</div>
+        ${flagsHTML}
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="run-btn" id="check-btn">Check Answer</button>
+      <button class="reset-btn" id="reset-btn">Reset</button>
+    </div>
+    <div style="text-align:center;margin-top:0.75rem"><span class="feedback" id="feedback"></span></div>
+  `;
+
+      let activeStep = 0;
+      let windowStart = 0;
+      const PAGE = 4;
+
+      function goToStep(n) {
+        activeStep = Math.max(0, Math.min(puzzle.instructions.length - 1, n));
+
+        if (activeStep >= windowStart + PAGE) {
+          windowStart = Math.min(activeStep - (activeStep % PAGE === 0 ? 0 : activeStep % PAGE), puzzle.instructions.length - PAGE);
+          windowStart = Math.max(0, windowStart);
+          windowStart = activeStep - (activeStep % PAGE);
+        }
+        if (activeStep < windowStart) {
+          windowStart = activeStep - (activeStep % PAGE);
+        }
+        windowStart = Math.max(0, windowStart);
+
+        document.getElementById('inst-list').innerHTML = renderInstrWindow(windowStart, activeStep);
+        document.getElementById('step-box').textContent = puzzle.instructions[activeStep].tip;
+        document.getElementById('step-counter').textContent = `${activeStep + 1} / ${puzzle.instructions.length}`;
+        document.getElementById('prev-btn').disabled = activeStep === 0;
+        document.getElementById('next-step-btn').disabled = activeStep === puzzle.instructions.length - 1;
+      }
+
+      document.getElementById('prev-btn').addEventListener('click', () => goToStep(activeStep - 1));
+      document.getElementById('next-step-btn').addEventListener('click', () => goToStep(activeStep + 1));
+      document.getElementById('check-btn').addEventListener('click', checkAnswer);
+      document.getElementById('reset-btn').addEventListener('click', resetInputs);
+
+      document.getElementById('game-area').addEventListener('keydown', e => {
+        if (e.key === 'Enter' && (e.target.classList.contains('reg-input') || e.target.classList.contains('flag-input'))) checkAnswer();
+      });
+
+      goToStep(0);
+      setTimeout(() => { const f = document.querySelector('.reg-input'); if (f) f.focus(); }, 80);
+    }
+
+    function showHint() {
+      if (hintUsed) return;
+      hintUsed = true;
+      const candidates = REG_NAMES.filter(r => { const el = document.getElementById(`reg-${r}`); return el && el.value === ''; });
+      const pick_ = candidates.length ? pick(candidates) : REG_NAMES[0];
+      const el = document.getElementById(`reg-${pick_}`);
+      if (el) { el.value = puzzle.finalRegs[pick_]; el.classList.add('correct'); }
+      document.getElementById('feedback').textContent = `hint: ${pick_} = ${puzzle.finalRegs[pick_]}`;
+      document.getElementById('feedback').className = 'feedback';
+      const hb = document.getElementById('hint-btn');
+      hb.textContent = '[ USED ]'; hb.disabled = true;
+    }
+
+    function resetInputs() {
+      REG_NAMES.forEach(r => { const el = document.getElementById(`reg-${r}`); if (el) { el.value = ''; el.className = 'reg-input'; el.placeholder = puzzle.initialRegs[r]; } });
+      if (puzzle.flags) { const el = document.getElementById('flag-ZF'); if (el) { el.value = ''; el.className = 'flag-input'; } }
+      document.getElementById('feedback').textContent = '';
+      document.getElementById('feedback').className = 'feedback';
+    }
+
+    function checkAnswer() {
+      let allCorrect = true;
+
+      REG_NAMES.forEach(r => {
+        const el = document.getElementById(`reg-${r}`);
+        if (!el) return;
+        if (el.value === '') el.value = puzzle.initialRegs[r];
+        if (parseInt(el.value, 10) === puzzle.finalRegs[r]) { el.className = 'reg-input correct'; }
+        else { el.className = 'reg-input wrong'; allCorrect = false; }
+      });
+
+      if (puzzle.flags) {
+        const el = document.getElementById('flag-ZF');
+        if (el) {
+          if (el.value === '') el.value = '0';
+          if (parseInt(el.value, 10) === puzzle.flags.ZF) { el.className = 'flag-input correct'; }
+          else { el.className = 'flag-input wrong'; allCorrect = false; }
+        }
+      }
+
+      const fb = document.getElementById('feedback');
+      if (allCorrect) {
+        fb.textContent = '✓ correct! loading next puzzle...';
+        fb.className = 'feedback success';
+        setTimeout(() => renderPuzzle(), 1100);
+      } else {
+        fb.textContent = '✗ not quite — check the highlighted registers';
+        fb.className = 'feedback error';
+      }
+    }
+
+    renderPuzzle();
+  </script>
+</body>
+
+</html>
