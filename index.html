@@ -82,65 +82,6 @@
       margin-bottom: 0.75rem;
     }
 
-    .progress-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 1.5rem;
-    }
-
-    .prog-pip {
-      width: 32px;
-      height: 4px;
-      background: #333;
-      border-radius: 2px;
-      transition: background 0.3s;
-    }
-
-    .prog-pip.done {
-      background: #666;
-    }
-
-    .prog-pip.active {
-      background: #aaf;
-    }
-
-    .level-tag {
-      font-size: 11px;
-      letter-spacing: 2px;
-      color: #aaf;
-      border: 1px solid #444;
-      padding: 3px 10px;
-      border-radius: 0.25rem;
-      background: rgba(170, 170, 255, 0.06);
-      margin-left: auto;
-    }
-
-    .mission {
-      border: 1px solid #666;
-      background-color: rgba(30, 30, 30, 0.5);
-      padding: 1rem 1.25rem;
-      border-radius: 0.5rem;
-      margin-bottom: 1.25rem;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .mission-label {
-      font-size: 10px;
-      letter-spacing: 3px;
-      color: #777;
-      margin-bottom: 5px;
-    }
-
-    .mission-desc {
-      font-size: 13px;
-      color: #999;
-      line-height: 1.6;
-    }
-
     .layout {
       display: grid;
       gap: 1.25rem;
@@ -174,31 +115,116 @@
       border-bottom: 1px solid #333;
     }
 
-    .instructions {
-      list-style: none;
+    /* ── Tape ── */
+    .tape-wrapper {
+      position: relative;
+      height: 180px;
+      overflow: hidden;
+      border: 1px solid #333;
+      border-radius: 0.4rem;
+      background: #0a0a0a;
     }
 
-    .inst {
+    .tape-wrapper::before,
+    .tape-wrapper::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 55px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .tape-wrapper::before {
+      top: 0;
+      background: linear-gradient(to bottom, #0a0a0a 0%, transparent 100%);
+    }
+
+    .tape-wrapper::after {
+      bottom: 0;
+      background: linear-gradient(to top, #0a0a0a 0%, transparent 100%);
+    }
+
+    .tape-active-line {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 36px;
+      transform: translateY(-50%);
+      background: rgba(170, 170, 255, 0.07);
+      border-top: 1px solid rgba(170, 170, 255, 0.2);
+      border-bottom: 1px solid rgba(170, 170, 255, 0.2);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .tape-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tape-inst {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 6px 4px;
-      border-bottom: 1px solid #222;
+      height: 36px;
+      padding: 0 12px;
       font-size: 14px;
-      border-radius: 0.2rem;
+      opacity: 0.25;
+      transition: opacity 0.25s, color 0.25s;
     }
 
-    .inst:last-child {
-      border-bottom: none;
-    }
-
-    .inst.active {
-      background: rgba(170, 170, 255, 0.07);
+    .tape-inst.t-active {
+      opacity: 1;
       color: #aaf;
     }
 
-    .inst.done {
-      color: #444;
+    .tape-inst.t-done {
+      opacity: 0.18;
+      color: #555;
+    }
+
+    .tape-inst.t-near {
+      opacity: 0.5;
+    }
+
+    .inst-arrow {
+      font-size: 10px;
+      min-width: 12px;
+      color: #aaf;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .tape-inst.t-active .inst-arrow {
+      opacity: 1;
+    }
+
+    .inst-op {
+      font-weight: bold;
+      min-width: 44px;
+      color: #888;
+    }
+
+    .tape-inst.t-active .inst-op {
+      color: #aaf;
+    }
+
+    .tape-inst.t-done .inst-op {
+      color: #333;
+    }
+
+    .inst-args {
+      color: #666;
+    }
+
+    .tape-inst.t-active .inst-args {
+      color: #aaf;
     }
 
     .stepper {
@@ -216,39 +242,6 @@
       text-align: center;
     }
 
-    .inst-arrow {
-      font-size: 10px;
-      min-width: 12px;
-      color: #aaf;
-      opacity: 0;
-    }
-
-    .inst.active .inst-arrow {
-      opacity: 1;
-    }
-
-    .inst-op {
-      font-weight: bold;
-      min-width: 44px;
-      color: #888;
-    }
-
-    .inst.active .inst-op {
-      color: #aaf;
-    }
-
-    .inst.done .inst-op {
-      color: #444;
-    }
-
-    .inst-args {
-      color: #666;
-    }
-
-    .inst.active .inst-args {
-      color: #aaf;
-    }
-
     .step-box {
       margin-top: 0.75rem;
       padding: 8px 12px;
@@ -259,13 +252,6 @@
       color: #888;
       min-height: 38px;
       line-height: 1.6;
-    }
-
-    .reg-section-label {
-      font-size: 10px;
-      letter-spacing: 2px;
-      color: #555;
-      margin-bottom: 8px;
     }
 
     .reg-grid {
@@ -284,21 +270,6 @@
       font-size: 10px;
       letter-spacing: 2px;
       color: #555;
-    }
-
-    .reg-static {
-      font-size: 15px;
-      padding: 5px 10px;
-      background: #111;
-      border: 1px solid #333;
-      color: #666;
-      border-radius: 0.25rem;
-    }
-
-    .reg-divider {
-      border: none;
-      border-top: 1px solid #333;
-      margin: 1rem 0;
     }
 
     .answer-label {
@@ -462,36 +433,6 @@
       color: #faa;
     }
 
-    .win-screen {
-      text-align: center;
-      padding: 4rem 2rem;
-      border: 1px solid #666;
-      background-color: rgba(30, 30, 30, 0.5);
-      border-radius: 0.5rem;
-    }
-
-    .win-title {
-      font-size: clamp(24px, 5vw, 42px);
-      font-weight: bold;
-      color: #eee;
-      letter-spacing: 4px;
-      margin-bottom: 0.75rem;
-    }
-
-    .win-ascii {
-      font-size: 11px;
-      color: #444;
-      margin: 1rem 0 1.5rem;
-      line-height: 1.4;
-    }
-
-    .win-sub {
-      font-size: 14px;
-      color: #777;
-      margin-bottom: 2rem;
-      line-height: 1.7;
-    }
-
     footer {
       border-top: 1px solid #666;
       text-align: center;
@@ -511,14 +452,12 @@
   </header>
 
   <main>
-
     <div id="game-area"></div>
   </main>
 
   <footer>
     <p>Human Assembler — Designed out of boredom by <a href="https://github.com/KohanMathers">Kohan Mathers</a></p>
-    <p style="margin-top:0.5rem; opacity:0.5;"><a href="https://github.com/KohanMathers/HumanAssembler">View Source</a>
-    </p>
+    <p style="margin-top:0.5rem; opacity:0.5;"><a href="https://github.com/KohanMathers/HumanAssembler">View Source</a></p>
   </footer>
 
   <script>
@@ -526,6 +465,7 @@
     let puzzle = null;
     let hintUsed = false;
     let puzzleCount = 0;
+    const ITEM_H = 36;
 
     function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -553,7 +493,6 @@
       const instructions = [];
 
       const opPool = ['MOV', 'MOV', 'ADD', 'ADD', 'SUB', 'SUB', 'MUL', 'SHL', 'SHR', 'XOR', 'CMP'];
-
       const count = rand(2, 12);
 
       for (let i = 0; i < count; i++) {
@@ -565,84 +504,66 @@
             const dest = pick(REG_NAMES);
             if (Math.random() < 0.5) {
               const val = rand(1, 15);
-              const tip = makeTip('MOV');
-              inst = { op: 'MOV', a: dest, b: String(val), tip };
+              inst = { op: 'MOV', a: dest, b: String(val), tip: makeTip('MOV') };
               regs[dest] = val;
             } else {
               const src = pick(REG_NAMES.filter(r => r !== dest));
-              const tip = makeTip('MOV');
-              inst = { op: 'MOV', a: dest, b: src, tip };
+              inst = { op: 'MOV', a: dest, b: src, tip: makeTip('MOV') };
               regs[dest] = regs[src];
             }
-
           } else if (op === 'ADD') {
             const dest = pick(REG_NAMES);
             if (Math.random() < 0.5) {
               const val = rand(1, 10);
-              const tip = makeTip('ADD');
-              inst = { op: 'ADD', a: dest, b: String(val), tip };
+              inst = { op: 'ADD', a: dest, b: String(val), tip: makeTip('ADD') };
               regs[dest] += val;
             } else {
               const src = pick(REG_NAMES.filter(r => r !== dest));
-              const tip = makeTip('ADD');
-              inst = { op: 'ADD', a: dest, b: src, tip };
+              inst = { op: 'ADD', a: dest, b: src, tip: makeTip('ADD') };
               regs[dest] += regs[src];
             }
-
           } else if (op === 'SUB') {
             const dest = pick(REG_NAMES);
             if (Math.random() < 0.5) {
               const val = rand(1, Math.max(1, regs[dest] - 1));
-              const tip = makeTip('SUB');
-              inst = { op: 'SUB', a: dest, b: String(val), tip };
+              inst = { op: 'SUB', a: dest, b: String(val), tip: makeTip('SUB') };
               regs[dest] -= val;
             } else {
               const candidates = REG_NAMES.filter(r => r !== dest && regs[r] < regs[dest]);
               if (!candidates.length) continue;
               const src = pick(candidates);
-              const tip = makeTip('SUB');
-              inst = { op: 'SUB', a: dest, b: src, tip };
+              inst = { op: 'SUB', a: dest, b: src, tip: makeTip('SUB') };
               regs[dest] -= regs[src];
             }
-
           } else if (op === 'MUL') {
             const src = pick(REG_NAMES.filter(r => r !== 'AX'));
             const safeVal = Math.min(regs[src], 8);
             if (regs['AX'] * safeVal > 999) continue;
             regs[src] = safeVal;
-            const tip = makeTip('MUL');
-            inst = { op: 'MUL', a: src, b: null, tip };
+            inst = { op: 'MUL', a: src, b: null, tip: makeTip('MUL') };
             regs['AX'] *= safeVal;
-
           } else if (op === 'SHL') {
             const dest = pick(REG_NAMES);
             const shift = rand(1, 3);
             if ((regs[dest] << shift) > 999) continue;
-            const tip = makeTip('SHL');
-            inst = { op: 'SHL', a: dest, b: String(shift), tip };
+            inst = { op: 'SHL', a: dest, b: String(shift), tip: makeTip('SHL') };
             regs[dest] = regs[dest] << shift;
-
           } else if (op === 'SHR') {
             const dest = pick(REG_NAMES.filter(r => regs[r] >= 2));
             if (!dest) continue;
             const shift = rand(1, 2);
-            const tip = makeTip('SHR');
-            inst = { op: 'SHR', a: dest, b: String(shift), tip };
+            inst = { op: 'SHR', a: dest, b: String(shift), tip: makeTip('SHR') };
             regs[dest] = regs[dest] >> shift;
-
           } else if (op === 'XOR') {
             const dest = pick(REG_NAMES);
-            const tip = makeTip('XOR');
-            inst = { op: 'XOR', a: dest, b: dest, tip };
+            inst = { op: 'XOR', a: dest, b: dest, tip: makeTip('XOR') };
             regs[dest] = 0;
-
           } else if (op === 'CMP') {
             if (i !== count - 1) continue;
             const dest = pick(REG_NAMES);
             const src = pick(REG_NAMES.filter(r => r !== dest));
             zf = regs[dest] === regs[src] ? 1 : 0;
-            const tip = makeTip('CMP');
-            inst = { op: 'CMP', a: dest, b: src, tip };
+            inst = { op: 'CMP', a: dest, b: src, tip: makeTip('CMP') };
           }
         } catch (e) { continue; }
 
@@ -661,86 +582,82 @@
       };
     }
 
+    function renderTape(activeStep) {
+      const centerY = 90;
+      const offsetY = centerY - (activeStep * ITEM_H) - (ITEM_H / 2);
+      document.getElementById('tape-track').style.transform = `translateY(${offsetY}px)`;
+      puzzle.instructions.forEach((_, i) => {
+        const el = document.getElementById(`ti-${i}`);
+        if (!el) return;
+        el.className = 'tape-inst';
+        const diff = Math.abs(i - activeStep);
+        if (i === activeStep) el.classList.add('t-active');
+        else if (i < activeStep) el.classList.add('t-done');
+        else if (diff === 1) el.classList.add('t-near');
+      });
+    }
+
     function renderPuzzle() {
       hintUsed = false;
       puzzleCount++;
       puzzle = generatePuzzle();
 
-
-
-      function renderInstrWindow(windowStart, activeStep) {
-        const slice = puzzle.instructions.slice(windowStart, windowStart + 4);
-        return slice.map((inst, j) => {
-          const i = windowStart + j;
-          const args = inst.b !== null && inst.b !== undefined ? `${inst.a}, ${inst.b}` : inst.a;
-          const activeCls = i === activeStep ? ' active' : i < activeStep ? ' done' : '';
-          return `<li class="inst${activeCls}" id="inst-${i}" aria-label="Instruction ${i + 1}: ${inst.op} ${args}">
-        <span class="inst-arrow">&#9658;</span>
-        <span class="inst-op">${inst.op}</span>
-        <span class="inst-args">${args}</span>
-      </li>`;
-        }).join('');
-      }
-      const instrHTML = renderInstrWindow(0, 0);
+      const tapeItems = puzzle.instructions.map((inst, i) => {
+        const args = inst.b !== null && inst.b !== undefined ? `${inst.a}, ${inst.b}` : inst.a;
+        return `<div class="tape-inst" id="ti-${i}">
+          <span class="inst-arrow">&#9658;</span>
+          <span class="inst-op">${inst.op}</span>
+          <span class="inst-args">${args}</span>
+        </div>`;
+      }).join('');
 
       const regsHTML = REG_NAMES.map(r => `
-    <div class="reg-row">
-      <span class="reg-name">${r} <span style="color:#444;font-size:10px">init: ${puzzle.initialRegs[r]}</span></span>
-      <input class="reg-input" id="reg-${r}" type="number" placeholder="${puzzle.initialRegs[r]}" aria-label="${r} final value" autocomplete="off" />
-    </div>`).join('');
+        <div class="reg-row">
+          <span class="reg-name">${r} <span style="color:#444;font-size:10px">init: ${puzzle.initialRegs[r]}</span></span>
+          <input class="reg-input" id="reg-${r}" type="number" placeholder="${puzzle.initialRegs[r]}" aria-label="${r} final value" autocomplete="off" />
+        </div>`).join('');
 
       const flagsHTML = puzzle.flags ? `
-    <div class="flags-section">
-      <div class="reg-name" style="margin-bottom:4px">ZF &mdash; ZERO FLAG <span style="color:#444;font-size:10px">init: 0</span></div>
-      <input class="flag-input" id="flag-ZF" type="number" min="0" max="1" placeholder="0" aria-label="Zero flag" autocomplete="off" />
-    </div>` : '';
+        <div class="flags-section">
+          <div class="reg-name" style="margin-bottom:4px">ZF &mdash; ZERO FLAG <span style="color:#444;font-size:10px">init: 0</span></div>
+          <input class="flag-input" id="flag-ZF" type="number" min="0" max="1" placeholder="0" aria-label="Zero flag" autocomplete="off" />
+        </div>` : '';
 
       document.getElementById('game-area').innerHTML = `
+        <div class="layout">
+          <div class="card">
+            <div class="panel-label">INSTRUCTIONS</div>
+            <div class="tape-wrapper" aria-label="Instruction tape">
+              <div class="tape-active-line"></div>
+              <div class="tape-track" id="tape-track">${tapeItems}</div>
+            </div>
+            <div class="stepper">
+              <button class="hint-btn" id="prev-btn" disabled>prev</button>
+              <span class="step-counter" id="step-counter">1 / ${puzzle.instructions.length}</span>
+              <button class="hint-btn" id="next-step-btn">next</button>
+            </div>
+            <div class="step-box" id="step-box"></div>
+          </div>
 
-    <div class="layout">
-      <div class="card">
-        <div class="panel-label">INSTRUCTIONS</div>
-        <ul class="instructions" id="inst-list">${instrHTML}</ul>
-        <div class="stepper">
-          <button class="hint-btn" id="prev-btn">prev</button>
-          <span class="step-counter" id="step-counter">1 / ${puzzle.instructions.length}</span>
-          <button class="hint-btn" id="next-step-btn">next</button>
+          <div class="card">
+            <div class="answer-label">REGISTERS &mdash; enter final values</div>
+            <div class="reg-grid">${regsHTML}</div>
+            ${flagsHTML}
+          </div>
         </div>
-        <div class="step-box" id="step-box"></div>
-      </div>
 
-      <div class="card">
-        <div class="answer-label">REGISTERS &mdash; enter final values</div>
-        <div class="reg-grid">${regsHTML}</div>
-        ${flagsHTML}
-      </div>
-    </div>
-
-    <div class="actions">
-      <button class="run-btn" id="check-btn">Check Answer</button>
-      <button class="reset-btn" id="reset-btn">Reset</button>
-    </div>
-    <div style="text-align:center;margin-top:0.75rem"><span class="feedback" id="feedback"></span></div>
-  `;
+        <div class="actions">
+          <button class="run-btn" id="check-btn">Check Answer</button>
+          <button class="reset-btn" id="reset-btn">Reset</button>
+        </div>
+        <div style="text-align:center;margin-top:0.75rem"><span class="feedback" id="feedback"></span></div>
+      `;
 
       let activeStep = 0;
-      let windowStart = 0;
-      const PAGE = 4;
 
       function goToStep(n) {
         activeStep = Math.max(0, Math.min(puzzle.instructions.length - 1, n));
-
-        if (activeStep >= windowStart + PAGE) {
-          windowStart = Math.min(activeStep - (activeStep % PAGE === 0 ? 0 : activeStep % PAGE), puzzle.instructions.length - PAGE);
-          windowStart = Math.max(0, windowStart);
-          windowStart = activeStep - (activeStep % PAGE);
-        }
-        if (activeStep < windowStart) {
-          windowStart = activeStep - (activeStep % PAGE);
-        }
-        windowStart = Math.max(0, windowStart);
-
-        document.getElementById('inst-list').innerHTML = renderInstrWindow(windowStart, activeStep);
+        renderTape(activeStep);
         document.getElementById('step-box').textContent = puzzle.instructions[activeStep].tip;
         document.getElementById('step-counter').textContent = `${activeStep + 1} / ${puzzle.instructions.length}`;
         document.getElementById('prev-btn').disabled = activeStep === 0;
@@ -760,22 +677,15 @@
       setTimeout(() => { const f = document.querySelector('.reg-input'); if (f) f.focus(); }, 80);
     }
 
-    function showHint() {
-      if (hintUsed) return;
-      hintUsed = true;
-      const candidates = REG_NAMES.filter(r => { const el = document.getElementById(`reg-${r}`); return el && el.value === ''; });
-      const pick_ = candidates.length ? pick(candidates) : REG_NAMES[0];
-      const el = document.getElementById(`reg-${pick_}`);
-      if (el) { el.value = puzzle.finalRegs[pick_]; el.classList.add('correct'); }
-      document.getElementById('feedback').textContent = `hint: ${pick_} = ${puzzle.finalRegs[pick_]}`;
-      document.getElementById('feedback').className = 'feedback';
-      const hb = document.getElementById('hint-btn');
-      hb.textContent = '[ USED ]'; hb.disabled = true;
-    }
-
     function resetInputs() {
-      REG_NAMES.forEach(r => { const el = document.getElementById(`reg-${r}`); if (el) { el.value = ''; el.className = 'reg-input'; el.placeholder = puzzle.initialRegs[r]; } });
-      if (puzzle.flags) { const el = document.getElementById('flag-ZF'); if (el) { el.value = ''; el.className = 'flag-input'; } }
+      REG_NAMES.forEach(r => {
+        const el = document.getElementById(`reg-${r}`);
+        if (el) { el.value = ''; el.className = 'reg-input'; el.placeholder = puzzle.initialRegs[r]; }
+      });
+      if (puzzle.flags) {
+        const el = document.getElementById('flag-ZF');
+        if (el) { el.value = ''; el.className = 'flag-input'; }
+      }
       document.getElementById('feedback').textContent = '';
       document.getElementById('feedback').className = 'feedback';
     }
